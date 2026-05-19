@@ -1,23 +1,27 @@
+import Image from "next/image";
+import AuthMenu from "./_components/AuthMenu";
+
 export default function Page() {
   return (
     <main className="min-h-screen w-full bg-[#ECEEF0] text-[#202020]">
       {/* Nav */}
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 md:px-10">
-        <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-sm bg-[#202020]" aria-hidden />
-          <span className="text-lg font-semibold tracking-tight">Mosaic</span>
-        </div>
+        <a href="/" aria-label="Mosaic 홈" className="inline-flex items-center">
+          <Image
+            src="/logo.png"
+            alt="Mosaic"
+            width={1408}
+            height={768}
+            priority
+            className="h-9 w-auto"
+          />
+        </a>
         <div className="hidden items-center gap-8 text-sm md:flex">
           <a href="#features" className="opacity-70 transition hover:opacity-100">기능</a>
           <a href="#how" className="opacity-70 transition hover:opacity-100">작동 방식</a>
           <a href="#pricing" className="opacity-70 transition hover:opacity-100">가격</a>
         </div>
-        <a
-          href="#cta"
-          className="rounded-full bg-[#202020] px-5 py-2 text-sm font-medium text-[#ECEEF0] transition hover:opacity-90"
-        >
-          시작하기
-        </a>
+        <AuthMenu />
       </nav>
 
       {/* Hero */}
@@ -39,7 +43,7 @@ export default function Page() {
             </p>
             <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
               <a
-                href="#cta"
+                href="/auth"
                 className="rounded-full bg-[#202020] px-7 py-3.5 text-base font-medium text-[#ECEEF0] transition hover:opacity-90"
               >
                 무료로 영상 만들기
@@ -247,10 +251,15 @@ export default function Page() {
       {/* Footer */}
       <footer className="bg-[#ECEEF0]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-6 py-12 md:flex-row md:items-center md:px-10">
-          <div className="flex items-center gap-2">
-            <div className="h-5 w-5 rounded-sm bg-[#202020]" aria-hidden />
-            <span className="text-sm font-semibold tracking-tight">Mosaic</span>
-            <span className="ml-3 text-xs opacity-50">© 2026 Mosaic. All rights reserved.</span>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt="Mosaic"
+              width={1408}
+              height={768}
+              className="h-7 w-auto"
+            />
+            <span className="text-xs opacity-50">© 2026 Mosaic. All rights reserved.</span>
           </div>
           <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm opacity-60">
             <a href="#" className="transition hover:opacity-100">서비스 약관</a>
