@@ -1,12 +1,14 @@
 import Image from "next/image";
+import Link from "next/link";
 import AuthMenu from "./_components/AuthMenu";
+import WaitlistForm from "./_components/WaitlistForm";
 
 export default function Page() {
   return (
     <main className="min-h-screen w-full bg-[#ECEEF0] text-[#202020]">
       {/* Nav */}
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 md:px-10">
-        <a href="/" aria-label="Mosaic 홈" className="inline-flex items-center">
+        <Link href="/" aria-label="Mosaic 홈" className="inline-flex items-center">
           <Image
             src="/logo.png"
             alt="Mosaic"
@@ -15,11 +17,10 @@ export default function Page() {
             priority
             className="h-9 w-auto"
           />
-        </a>
+        </Link>
         <div className="hidden items-center gap-8 text-sm md:flex">
           <a href="#features" className="opacity-70 transition hover:opacity-100">기능</a>
           <a href="#how" className="opacity-70 transition hover:opacity-100">작동 방식</a>
-          <a href="#pricing" className="opacity-70 transition hover:opacity-100">가격</a>
         </div>
         <AuthMenu />
       </nav>
@@ -42,12 +43,12 @@ export default function Page() {
               100만 뷰짜리 숏폼으로 바꿔드립니다.
             </p>
             <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <a
+              <Link
                 href="/auth"
                 className="rounded-full bg-[#202020] px-7 py-3.5 text-base font-medium text-[#ECEEF0] transition hover:opacity-90"
               >
                 무료로 영상 만들기
-              </a>
+              </Link>
               <a
                 href="#demo"
                 className="rounded-full border border-[#202020]/20 px-7 py-3.5 text-base font-medium transition hover:bg-[#DEE0E2]"
@@ -230,20 +231,7 @@ export default function Page() {
           <p className="mx-auto mt-6 max-w-xl text-base opacity-70 md:text-lg">
             아이디어만 가져오세요. 나머지는 Mosaic이 처리합니다.
           </p>
-          <form className="mx-auto mt-10 flex max-w-md flex-col gap-3 sm:flex-row">
-            <input
-              type="email"
-              required
-              placeholder="이메일 주소"
-              className="flex-1 rounded-full bg-[#ECEEF0] px-5 py-3.5 text-sm text-[#202020] placeholder:text-[#202020]/50 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="rounded-full bg-[#DEE0E2] px-7 py-3.5 text-sm font-medium text-[#202020] transition hover:opacity-90"
-            >
-              무료로 시작
-            </button>
-          </form>
+          <WaitlistForm />
           <p className="mt-5 text-xs opacity-50">베타 사용자에게는 평생 50% 할인이 제공됩니다.</p>
         </div>
       </section>

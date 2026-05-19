@@ -1,7 +1,7 @@
 #!/bin/bash
 # Block skill usage when gstack is not installed globally.
 
-if [ ! -d "$HOME/.claude/skills/gstack/bin" ]; then
+if [ ! -d "$HOME/.claude/skills/gstack/bin" ] || [ ! -x "$HOME/.claude/skills/gstack/bin/gstack" ]; then
   cat >&2 <<'MSG'
 BLOCKED: gstack is not installed globally.
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
 import { insforge } from "@/lib/insforge";
 
 type User = {
@@ -21,10 +23,17 @@ export default function AuthMenu() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await insforge.auth.getCurrentUser();
-      if (cancelled) return;
-      setUser((data?.user as User) ?? null);
-      setLoading(false);
+      try {
+        const { data } = await insforge.auth.getCurrentUser();
+        if (cancelled) return;
+        setUser((data?.user as User) ?? null);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("getCurrentUser 실패:", err);
+        setUser(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
     return () => {
       cancelled = true;
@@ -44,11 +53,16 @@ export default function AuthMenu() {
 
   const handleSignOut = async () => {
     setSigningOut(true);
-    await insforge.auth.signOut();
-    setUser(null);
-    setOpen(false);
-    setSigningOut(false);
-    router.refresh();
+    try {
+      await insforge.auth.signOut();
+      setUser(null);
+      setOpen(false);
+      router.refresh();
+    } catch (err) {
+      console.error("로그아웃 실패:", err);
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   if (loading) {
@@ -57,12 +71,12 @@ export default function AuthMenu() {
 
   if (!user) {
     return (
-      <a
+      <Link
         href="/auth"
         className="rounded-full bg-[#202020] px-5 py-2 text-sm font-medium text-[#ECEEF0] transition hover:opacity-90"
       >
         시작하기
-      </a>
+      </Link>
     );
   }
 
@@ -81,11 +95,12 @@ export default function AuthMenu() {
         aria-expanded={open}
       >
         {avatar ? (
-          <img
+          <Image
             src={avatar}
             alt=""
             width={28}
             height={28}
+            unoptimized
             className="h-7 w-7 rounded-full object-cover"
           />
         ) : (

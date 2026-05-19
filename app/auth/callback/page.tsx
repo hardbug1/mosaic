@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { insforge } from "@/lib/insforge";
+
+function readProfileString(profile: Record<string, unknown>, key: string) {
+  const value = profile[key];
+  return typeof value === "string" ? value : null;
+}
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -13,48 +19,55 @@ export default function AuthCallbackPage() {
     let cancelled = false;
 
     (async () => {
-      // SDK auto-detects insforge_code in the URL and exchanges it for a session.
-      // Poll getCurrentUser briefly until the session lands.
-      let user = null;
-      for (let i = 0; i < 20 && !cancelled; i++) {
-        const { data } = await insforge.auth.getCurrentUser();
-        if (data?.user) {
-          user = data.user;
-          break;
+      try {
+        // SDK auto-detects insforge_code in the URL and exchanges it for a session.
+        // Poll getCurrentUser briefly until the session lands.
+        let user = null;
+        for (let i = 0; i < 20 && !cancelled; i++) {
+          const { data } = await insforge.auth.getCurrentUser();
+          if (data?.user) {
+            user = data.user;
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 150));
         }
-        await new Promise((r) => setTimeout(r, 150));
-      }
 
-      if (cancelled) return;
+        if (cancelled) return;
 
-      if (!user) {
+        if (!user) {
+          setStatus("error");
+          setMessage("로그인 세션을 확인할 수 없습니다. 다시 시도해 주세요.");
+          return;
+        }
+
+        // email과 provider는 DB 트리거가 auth 스키마에서 채운다.
+        const profile = (user.profile ?? {}) as Record<string, unknown>;
+        const { error: upsertError } = await insforge.database
+          .from("users")
+          .upsert([
+            {
+              id: user.id,
+              name:
+                readProfileString(profile, "name") ??
+                readProfileString(profile, "full_name"),
+              avatar_url:
+                readProfileString(profile, "avatar_url") ??
+                readProfileString(profile, "picture"),
+            },
+          ]);
+
+        if (upsertError) {
+          // Non-fatal — the user is signed in; profile sync can be retried later.
+          console.error("프로필 동기화 실패:", upsertError);
+        }
+
+        router.replace("/");
+      } catch (err) {
+        if (cancelled) return;
+        console.error("로그인 콜백 처리 실패:", err);
         setStatus("error");
-        setMessage("로그인 세션을 확인할 수 없습니다. 다시 시도해 주세요.");
-        return;
+        setMessage("로그인 처리 중 오류가 발생했습니다. 다시 시도해 주세요.");
       }
-
-      // Upsert profile row into public.users so the app has a queryable mirror.
-      const profile = (user.profile ?? {}) as Record<string, unknown>;
-      const { error: upsertError } = await insforge.database
-        .from("users")
-        .upsert([
-          {
-            id: user.id,
-            email: user.email,
-            name: (profile.name as string) ?? (profile.full_name as string) ?? null,
-            avatar_url:
-              (profile.avatar_url as string) ?? (profile.picture as string) ?? null,
-            provider: (profile.provider as string) ?? "google",
-            updated_at: new Date().toISOString(),
-          },
-        ]);
-
-      if (upsertError) {
-        // Non-fatal — the user is signed in; profile sync can be retried later.
-        console.error("프로필 동기화 실패:", upsertError);
-      }
-
-      router.replace("/");
     })();
 
     return () => {
@@ -76,12 +89,12 @@ export default function AuthCallbackPage() {
         </div>
         <p className="text-sm opacity-80">{message}</p>
         {status === "error" && (
-          <a
+          <Link
             href="/auth"
             className="mt-6 inline-block rounded-full bg-[#202020] px-5 py-2.5 text-sm font-medium text-[#ECEEF0] transition hover:opacity-90"
           >
             다시 시도
-          </a>
+          </Link>
         )}
       </div>
     </main>

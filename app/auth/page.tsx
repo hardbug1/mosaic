@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { insforge } from "@/lib/insforge";
 
 export default function AuthPage() {
@@ -14,13 +15,18 @@ export default function AuthPage() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await insforge.auth.getCurrentUser();
-      if (cancelled) return;
-      if (data?.user) {
-        router.replace("/");
-      } else {
-        setLoading(false);
+      try {
+        const { data } = await insforge.auth.getCurrentUser();
+        if (cancelled) return;
+        if (data?.user) {
+          router.replace("/");
+          return;
+        }
+      } catch (err) {
+        if (cancelled) return;
+        console.error("getCurrentUser 실패:", err);
       }
+      if (!cancelled) setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -30,12 +36,18 @@ export default function AuthPage() {
   const handleGoogle = async () => {
     setSigningIn(true);
     setError(null);
-    const { error } = await insforge.auth.signInWithOAuth({
-      provider: "google",
-      redirectTo: `${window.location.origin}/auth/callback`,
-    });
-    if (error) {
-      setError(error.message ?? "Google 로그인에 실패했습니다.");
+    try {
+      const { error } = await insforge.auth.signInWithOAuth({
+        provider: "google",
+        redirectTo: `${window.location.origin}/auth/callback`,
+      });
+      if (error) {
+        setError(error.message ?? "Google 로그인에 실패했습니다.");
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : null;
+      setError(message ?? "Google 로그인에 실패했습니다.");
+    } finally {
       setSigningIn(false);
     }
   };
@@ -43,12 +55,12 @@ export default function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#ECEEF0] px-6 text-[#202020]">
       <div className="w-full max-w-md">
-        <a
+        <Link
           href="/"
           className="mb-12 inline-flex items-center gap-2 text-sm opacity-60 transition hover:opacity-100"
         >
           <span aria-hidden>←</span> Mosaic으로 돌아가기
-        </a>
+        </Link>
 
         <div className="rounded-3xl bg-[#DEE0E2] p-10 md:p-12">
           <Image
